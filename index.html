@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#08090d">
+<title>O Último Sinal — Instituto Aurora</title>
+<style>
+:root{--cyan:#9adbe4;--gold:#c6a879;--ink:#090a0e}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050609;color:#eee;font-family:Georgia,'Times New Roman',serif;touch-action:none}
+button{font:inherit;color:inherit;border:1px solid #a9a49a66;background:#17191dcc;padding:13px 18px;letter-spacing:.08em;text-transform:uppercase;font-size:12px;cursor:pointer;backdrop-filter:blur(8px)}
+button:active{background:#555}button:focus-visible{outline:2px solid var(--cyan)}
+#app{height:100%;position:relative;background:radial-gradient(ellipse at 50% 45%,#34333a 0,#101116 48%,#030407 100%)}
+#grain{pointer-events:none;position:absolute;inset:0;z-index:20;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+#scene{position:absolute;inset:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.world{position:absolute;inset:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#art{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#080a0e 0 58%,#17171a 58% 100%)}
+#art:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 5%,#000b 100%)}
+#art:after{content:"";position:absolute;left:0;right:0;bottom:0;height:28%;background:linear-gradient(transparent,#0009)}
+.room{position:absolute;inset:0}
+.wall{position:absolute;inset:0 0 30%;background:linear-gradient(90deg,#111318,#343238 50%,#121318);clip-path:polygon(0 0,100% 0,90% 100%,10% 100%)}
+.floor{position:absolute;bottom:0;left:0;width:100%;height:33%;background:repeating-linear-gradient(95deg,#17171a 0 3px,#242328 4px 70px);clip-path:polygon(10% 0,90% 0,100% 100%,0 100%)}
+.ceiling{position:absolute;top:0;left:0;width:100%;height:18%;background:linear-gradient(#07080c,#14151a);clip-path:polygon(0 0,100% 0,90% 100%,10% 100%)}
+.door{position:absolute;width:21%;height:63%;left:39.5%;top:13%;border:8px solid #171518;background:linear-gradient(90deg,#161316,#393238 50%,#151316);box-shadow:0 0 30px #000;transform:perspective(500px) rotateY(-2deg)}
+.door:after{content:"";position:absolute;right:12%;top:50%;width:8px;height:8px;border-radius:50%;background:#b79b69;box-shadow:0 0 8px #d7b879}
+.window{position:absolute;top:15%;left:10%;width:24%;height:42%;border:9px solid #25262b;background:linear-gradient(#242d39,#59606a 60%,#1d2028);box-shadow:0 0 30px #000}
+.window:before,.window:after{content:"";position:absolute;background:#1a1b20}
+.window:before{width:5px;height:100%;left:50%}.window:after{height:5px;width:100%;top:52%}
+.lamp{position:absolute;top:8%;left:48%;width:4px;height:19%;background:#29272a}
+.lamp:after{content:"";position:absolute;top:95%;left:-38px;width:80px;height:24px;border-radius:50%;background:#c0a47b;box-shadow:0 8px 55px 25px #a88c5a55}
+.desk{position:absolute;bottom:28%;left:25%;width:50%;height:10%;background:linear-gradient(#51443a,#211d1a);transform:perspective(400px) rotateX(8deg);box-shadow:0 12px 25px #000}
+.desk:after{content:"";position:absolute;left:8%;right:8%;top:90%;height:90px;border-left:9px solid #171411;border-right:9px solid #171411}
+.radio{position:absolute;bottom:39%;left:45%;width:13%;height:13%;background:linear-gradient(135deg,#493b2e,#171513);border:3px solid #6b5742;border-radius:5px;box-shadow:0 0 22px #000}
+.radio:before{content:"";position:absolute;inset:15% 10% 35%;border:2px solid #977e5b;background:repeating-linear-gradient(0deg,#171a19 0 3px,#33332d 4px 5px)}
+.radio:after{content:"◉  ◉";position:absolute;bottom:3%;left:15%;font:10px monospace;color:#c7a675;letter-spacing:8px}
+.chair{position:absolute;bottom:20%;left:14%;width:13%;height:24%;background:#252328;border:5px solid #17171a;border-radius:15px 15px 2px 2px;box-shadow:0 12px 20px #000}
+.note{position:absolute;bottom:40%;left:62%;width:7%;height:4%;background:#c8b994;transform:rotate(-8deg);box-shadow:0 0 12px #000;color:#332d25;font:5px monospace;text-align:center;padding-top:5px}
+.rope{position:absolute;bottom:20%;left:34%;width:10%;height:5px;background:#b9a17b;transform:rotate(22deg);box-shadow:0 0 5px #000}
+.rope:after{content:"";position:absolute;width:80%;height:4px;top:25px;left:45px;background:#b9a17b;transform:rotate(-48deg)}
+.shadow{position:absolute;left:34%;top:3%;width:32%;height:87%;opacity:0;background:radial-gradient(ellipse at 50% 12%,#000 0 13%,transparent 14%),radial-gradient(ellipse at 50% 45%,#000 0 27%,transparent 28%);filter:blur(8px);transform:scale(1.3);transition:opacity .25s}
+.shadow.show{opacity:.96}
+.tv{position:absolute;bottom:27%;left:34%;width:32%;height:34%;background:#111;border:13px solid #29282a;border-radius:18px;box-shadow:0 15px 45px #000}
+.tv:before{content:"";position:absolute;inset:8px;background:radial-gradient(ellipse,#19242b,#050608);border:2px solid #090a0b}
+.tv:after{content:"";position:absolute;right:5%;bottom:8%;width:8px;height:8px;border-radius:50%;background:#8d2828;box-shadow:0 0 8px #c33}
+.console{position:absolute;bottom:18%;left:41%;width:18%;height:5%;background:#282a2d;border-radius:5px;box-shadow:0 8px 15px #000}
+.disc{position:absolute;bottom:43%;left:48%;width:8%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#19191b 0 9%,#b5b3a9 10% 12%,#45454a 13% 55%,#b9b8b0 56% 60%,#242428 61%);box-shadow:0 0 20px #aaa5}
+#hud{position:absolute;z-index:10;inset:0;pointer-events:none}
+#topline{position:absolute;top:20px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:center;color:#c7c3b9;font:10px Arial;letter-spacing:.2em;text-transform:uppercase;text-shadow:0 2px 8px #000}
+#prompt{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);max-width:88%;text-align:center;color:#eee;font:12px Arial;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 2px 9px #000}
+#dialog{position:absolute;z-index:12;bottom:7%;left:50%;transform:translateX(-50%);width:min(680px,90%);padding:18px 22px;background:linear-gradient(90deg,#08090deF,#17181deF,#08090deF);border-top:1px solid #b9a47c88;border-bottom:1px solid #b9a47c55;text-align:center;pointer-events:auto}
+#speaker{font:10px Arial;letter-spacing:.25em;color:var(--gold);text-transform:uppercase;margin-bottom:8px}
+#text{font-size:17px;line-height:1.45;color:#e7e2d9}
+#choices{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+#actions{position:absolute;z-index:11;right:20px;bottom:22px;display:flex;gap:8px;flex-direction:column;pointer-events:auto}
+#actions button{padding:10px 12px;font-size:10px}
+#mobile{position:absolute;z-index:11;left:15px;bottom:20px;display:none;gap:8px;pointer-events:auto}
+#mobile button{width:48px;height:48px;border-radius:50%;padding:0;background:#111b}
+#crosshair{position:absolute;left:50%;top:50%;width:6px;height:6px;border:1px solid #ddd9;border-radius:50%;transform:translate(-50%,-50%);opacity:.5}
+#overlay{position:absolute;z-index:30;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px;background:radial-gradient(ellipse at center,#17191d 0,#050609 75%)}
+.panel{width:min(650px,100%);padding:35px 25px;border:1px solid #a88e6655;background:#080a0dcc;box-shadow:0 0 80px #000}
+.kicker{font:10px Arial;letter-spacing:.4em;color:var(--gold);text-transform:uppercase}
+h1{font-weight:normal;font-size:clamp(34px,7vw,66px);letter-spacing:.08em;margin:18px 0 4px;text-shadow:0 0 25px #9e9aa044}
+h2{font-size:18px;font-weight:normal;letter-spacing:.18em;color:#b6b1a8}
+.subtitle{font:12px Arial;color:#aaa;line-height:1.7;max-width:450px;margin:20px auto}
+#start{margin-top:18px;border-color:#c4ad83;color:#e4d4b7;padding:15px 28px}
+.small{font:10px Arial;color:#777;margin-top:18px;line-height:1.6}
+.hidden{display:none!important}
+#fade{position:absolute;z-index:25;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1s}
+.vr #scene{inset:7% 0 8%;border-radius:35px;overflow:hidden}
+.vr #scene:before{content:"";position:absolute;z-index:5;inset:0 50% 0 auto;width:2px;background:#000}
+.vr #art{transform:scale(.96);border-radius:22px}
+.vr #crosshair{top:50%}
+.vr #dialog{bottom:1%;font-size:12px}
+.vr #topline{top:3%}
+.vr #actions{right:2%;bottom:3%}
+.vr #mobile{bottom:3%;left:2%}
+#walkbar{position:absolute;z-index:14;bottom:4%;left:15%;width:70%;height:3px;background:#333}
+#walkfill{height:100%;width:0;background:#c3a77c;transition:width .2s}
+@media(max-width:650px){#mobile{display:flex}#actions{right:10px;bottom:85px}#dialog{bottom:7%;padding:13px}#text{font-size:15px}.vr #dialog{bottom:1%}.vr #mobile{bottom:2%}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="scene"><div id="art"></div><div class="shadow" id="shadow"></div></div>
+ <div id="hud" class="hidden">
+  <div id="topline"><span>INSTITUTO AURORA</span><span id="chapter">PRÓLOGO</span></div>
+  <div id="crosshair"></div><div id="prompt"></div>
+  <div id="mobile"><button id="left">◀</button><button id="forward">▲</button><button id="right">▶</button></div>
+  <div id="actions"><button id="interact">Interagir · X</button><button id="look">Olhar ao redor</button><button id="vrbtn">Modo VR</button></div>
+ </div>
+ <div id="dialog" class="hidden"><div id="speaker"></div><div id="text"></div><div id="choices"></div></div>
+ <div id="walkbar" class="hidden"><div id="walkfill"></div></div>
+ <div id="fade"></div><div id="grain"></div>
+ <div id="overlay"><div class="panel">
+  <div class="kicker">Uma experiência de terror psicológico</div>
+  <h1>O ÚLTIMO SINAL</h1><h2>INSTITUTO AURORA</h2>
+  <p class="subtitle">Toda noite, às 03:17, um sinal atravessa o rádio.<br>Há uma menina que ninguém consegue encontrar.<br>E alguém ainda está tentando responder.</p>
+  <button id="start">INICIAR EXPERIÊNCIA</button>
+  <div class="small">BETA 0.1 · Use os botões na tela ou um controle conectado.<br>Gire o celular para olhar ao redor. Fones de ouvido recomendados.</div>
+ </div></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const art=$('#art'), dialog=$('#dialog'), choices=$('#choices'), hud=$('#hud'), overlay=$('#overlay');
+let scene='home', step=0, selected=0, walking=false, walkTimer=null, gamepadIndex=null, yaw=0, gyro=false, lastShadow=0, shadowTimer=null, canInteract=true;
+const say=(speaker,line,opts=[])=>{ $('#speaker').textContent=speaker;$('#text').textContent=line;choices.innerHTML='';opts.forEach((o,i)=>{let b=document.createElement('button');b.textContent=o.label;b.onclick=o.fn;choices.appendChild(b)});dialog.classList.remove('hidden')};
+const closeSay=()=>dialog.classList.add('hidden');
+function room(type){
+ scene=type;art.innerHTML='<div class="room"><div class="ceiling"></div><div class="wall"></div><div class="floor"></div></div>';
+ if(type==='home'){art.innerHTML+='<div class="window"></div><div class="door" id="door"></div><div class="lamp"></div>';$('#chapter').textContent='PRÓLOGO · A CASA';$('#prompt').textContent='A casa está silenciosa. O telefone acabou de tocar.'}
+ if(type==='institute'){art.innerHTML+='<div class="door"></div><div class="desk"></div><div class="radio"></div><div class="chair"></div><div class="note"></div><div class="rope"></div>';$('#chapter').textContent='CAPÍTULO 1 · INSTITUTO AURORA';$('#prompt').textContent='Uma sala escura. O rádio ainda está ligado.'}
+ if(type==='bedroom'){art.innerHTML+='<div class="tv"></div><div class="console"></div><div class="disc"></div>';$('#chapter').textContent='CAPÍTULO 2 · 03:17';$('#prompt').textContent='O quarto parece igual. Mas alguma coisa veio com você.'}
+}
+function begin(){overlay.classList.add('hidden');hud.classList.remove('hidden');room('home');say('TELEFONE','O telefone toca uma vez. Depois outra. Quando você atende, só há estática por alguns segundos.',[{label:'Atender',fn:()=>say('VOZ DESCONHECIDA','Você precisa ir ao Instituto Aurora. Não deixe o sinal terminar.',[{label:'Quem está falando?',fn:()=>say('VOZ DESCONHECIDA','Não temos muito tempo. Ela ainda está lá. Às 03:17, escute o rádio.',[{label:'Desligar',fn:()=>doorPrompt()}])},{label:'Onde fica?',fn:()=>say('VOZ DESCONHECIDA','Você sabe onde fica. Só não lembra por que nunca mais voltou.',[{label:'Desligar',fn:()=>doorPrompt()}])},{label:'Desligar',fn:()=>doorPrompt()}])}])}
+function doorPrompt(){closeSay();$('#prompt').textContent='A porta da frente está entreaberta.';say('','Você pega as chaves. Do lado de fora, a rua está vazia.',[{label:'Abrir a porta',fn:startWalk}])}
+function startWalk(){closeSay();walking=true;$('#walkbar').classList.remove('hidden');$('#fade').style.opacity='1';setTimeout(()=>{$('#fade').style.opacity='0';let start=Date.now();walkTimer=setInterval(()=>{let p=Math.min(100,(Date.now()-start)/100);$('#walkfill').style.width=p+'%';if(p>=100){clearInterval(walkTimer);walking=false;$('#walkbar').classList.add('hidden');enterInstitute()}},100)},900)}
+function enterInstitute(){room('institute');say('','O Instituto Aurora está fechado há anos. A porta cede com um rangido baixo. Há uma mesa, uma cadeira e um rádio antigo. No chão, cordas cortadas.',[{label:'Entrar na sala',fn:()=>{closeSay();say('','Ao lado do rádio, um papel amarelado chama sua atenção.',[{label:'Examinar o papel',fn:readClue},{label:'Examinar o rádio',fn:radioClue}])}}])}
+function readClue(){say('ANOTAÇÃO ENCONTRADA','“M. — Se ouvir sua voz no sinal, não responda. Ela não sabe que desapareceu.” No canto, alguém escreveu: 03:17.',[{label:'Guardar anotação',fn:()=>{closeSay();$('#prompt').textContent='O rádio chia. Há algo sobre a mesa.';say('RÁDIO','...não... desligue... o... sinal...', [{label:'Examinar o rádio',fn:radioClue},{label:'Pegar o disco sobre a mesa',fn:takeDisc}])}}])}
+function radioClue(){say('RÁDIO ANTIGO','O mostrador está preso em 03:17. Uma voz infantil atravessa a estática: “Você demorou.”',[{label:'Afastar-se',fn:()=>{closeSay();say('','Um disco preto repousa sobre a mesa. A etiqueta está quase apagada.',[{label:'Pegar o disco',fn:takeDisc}])}}])}
+function takeDisc(){closeSay();$('#prompt').textContent='Você pegou o disco: NIGHTMARE 6';setTimeout(()=>{ $('#shadow').classList.add('show');say('','Um vulto enorme surge no fundo da sala. Alto demais para caber ali. Por um instante, parece estar olhando diretamente para você.',[{label:'Olhar para o vulto',fn:shadowLook},{label:'Abaixar os olhos',fn:shadowLook}]);shadowTimer=setTimeout(()=>{$('#shadow').classList.remove('show')},3200)},500)}
+function shadowLook(){closeSay();$('#shadow').classList.remove('show');say('','Quando você torna a olhar, não há mais nada. Só o rádio, repetindo um ruído baixo. É hora de ir embora.',[{label:'Sair do Instituto',fn:returnHome}])}
+function returnHome(){closeSay();$('#fade').style.opacity='1';setTimeout(()=>{$('#fade').style.opacity='0';room('bedroom');say('','A caminhada de volta parece durar muito mais. Em casa, você entra no quarto. A televisão de tubo está ligada, embora tenha certeza de que a deixou desligada.',[{label:'Aproximar-se da TV',fn:tvScene}])},1200)}
+function tvScene(){closeSay();say('TELEVISÃO','A tela mostra apenas um fundo escuro. O videogame está ligado. Há uma entrada para o disco.',[{label:'Ligar o videogame',fn:()=>say('VIDEOGAME','A tela pisca. Uma mensagem aparece: “INSIRA NIGHTMARE 6”.',[{label:'Inserir o disco',fn:insertDisc}])}])}
+function insertDisc(){closeSay();say('NIGHTMARE 6','O disco começa a girar. A televisão chia e uma voz sussurra: “Agora você também consegue me ouvir.”', [{label:'Continuar',fn:()=>{closeSay();$('#prompt').textContent='FIM DO PRÓLOGO · O SINAL FOI ABERTO';say('O ÚLTIMO SINAL','A tela fica preta. No reflexo, por um segundo, há alguém atrás de você. A história continua...', [{label:'Recomeçar',fn:()=>location.reload()}])}}])}
+$('#start').onclick=begin;
+$('#interact').onclick=()=>{if(scene==='home'&&!walking){doorPrompt()}else if(scene==='institute'&&dialog.classList.contains('hidden')){say('','O rádio chia ao lado do disco.',[{label:'Examinar rádio',fn:radioClue},{label:'Pegar disco',fn:takeDisc}])}else if(scene==='bedroom'&&dialog.classList.contains('hidden'))tvScene()};
+$('#look').onclick=()=>{yaw=(yaw+35)%360;art.style.transform='perspective(900px) rotateY('+((yaw%70)-35)+'deg)';if(scene==='institute'&&Date.now()-lastShadow>4500&&step===0){lastShadow=Date.now()}};
+$('#vrbtn').onclick=()=>{document.body.classList.toggle('vr');$('#vrbtn').textContent=document.body.classList.contains('vr')?'Sair do VR':'Modo VR'};
+function move(dir){if(scene==='home'&&!dialog.classList.contains('hidden'))return;if(scene==='institute'&&dir==='forward')$('#prompt').textContent='Você se aproxima da mesa e do rádio antigo.';if(scene==='bedroom'&&dir==='forward')$('#prompt').textContent='A televisão de tubo ocupa quase toda a sua visão.';if(dir==='left'||dir==='right'){yaw+=(dir==='left'?-12:12);art.style.transform='perspective(900px) rotateY('+((yaw%70)-35)+'deg)'}}
+$('#left').onclick=()=>move('left');$('#right').onclick=()=>move('right');$('#forward').onclick=()=>move('forward');
+window.addEventListener('gamepadconnected',e=>{gamepadIndex=e.gamepad.index;$('#prompt').textContent='CONTROLE CONECTADO · ANALÓGICO PARA ANDAR · X PARA INTERAGIR'});
+function poll(){if(gamepadIndex!==null){let gp=navigator.getGamepads()[gamepadIndex];if(gp){let x=gp.axes[0]||0,y=gp.axes[1]||0,rx=gp.axes[2]||0;if(Math.abs(x)>.18)move(x<0?'left':'right');if(Math.abs(y)>.2)move('forward');if(Math.abs(rx)>.2)move(rx<0?'left':'right');if(gp.buttons[0]?.pressed&&!poll.lock){poll.lock=true;$('#interact').click()}if(!gp.buttons[0]?.pressed)poll.lock=false}}requestAnimationFrame(poll)}poll();
+async function enableGyro(){try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){let p=await DeviceOrientationEvent.requestPermission();if(p!=='granted')return}window.addEventListener('deviceorientation',e=>{if(e.gamma!==null){gyro=true;art.style.transform='perspective(900px) rotateY('+Math.max(-22,Math.min(22,e.gamma*.55))+'deg) rotateX('+Math.max(-8,Math.min(8,(e.beta-45)*.12))+'deg)'}});$('#prompt').textContent='MOVIMENTO DO CELULAR ATIVADO'}catch(e){$('#prompt').textContent='MOVIMENTO NÃO DISPONÍVEL NESTE NAVEGADOR'}}
+$('#look').addEventListener('dblclick',enableGyro);
+$('#vrbtn').addEventListener('contextmenu',e=>{e.preventDefault();enableGyro()});
+</script>
+</body></html>
