@@ -38,7 +38,7 @@ h2{font:normal 15px Georgia,serif;letter-spacing:.22em;color:#b8b1a5}
 .hidden{display:none!important}
 #toast{position:absolute;top:68px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.13em;background:#090b0ddd;border:1px solid #aa946855;padding:9px 13px;opacity:0;transition:opacity .3s}
 #toast.on{opacity:1}
-#vrlabel{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.2em;color:#d5c6a4;display:none}
+#vrlabel{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.2em;color:#d5c6a4;display:none}\n#lenses{display:none;position:fixed;z-index:4;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 49.55%,#020203 49.55%,#020203 50.45%,transparent 50.45%)}\n#lenses:before,#lenses:after{content:"";position:absolute;top:3.5%;bottom:3.5%;width:48.6%;border:10px solid #050506;border-radius:34px;box-shadow:inset 0 0 24px #000a,0 0 0 2px #262629}\n#lenses:before{left:.4%}#lenses:after{right:.4%}\n.vr #lenses{display:block}
 .vr #vrlabel{display:block}
 .vr #controls{inset:auto 0 1%;padding:0 1%}
 .vr #pad{transform:scale(.8);transform-origin:left bottom}
@@ -48,7 +48,7 @@ h2{font:normal 15px Georgia,serif;letter-spacing:.22em;color:#b8b1a5}
 </style>
 </head>
 <body>
-<div id="game"></div><div id="shade"></div>
+<div id="game"></div><div id="shade"></div><div id="lenses" aria-hidden="true"></div>
 <div id="hud">
  <div id="top"><span>O ÚLTIMO SINAL</span><span id="chapter">PRÓLOGO · A CASA</span></div>
  <div id="vrlabel">MODO VR · MOVA A CABEÇA PARA OLHAR</div><div id="cross"></div><div id="hint">Explore o ambiente. Aproxime-se dos objetos para interagir.</div>
@@ -100,7 +100,7 @@ function insertDisc(){closeDialog();say('NIGHTMARE 6','O disco começa a girar. 
 function nearest(){const origin=camera.position;let best=null,dist=Infinity;for(const i of interactables){if(!i.mesh.visible)continue;const d=origin.distanceTo(i.mesh.position);if(d<i.range&&d<dist){dist=d;best=i}}return best}
 function doInteract(){if(dialogOpen)return;const hit=nearest();if(hit){hit.fn();return}hint.textContent='Não há nada ao alcance. Explore o ambiente.'}
 document.querySelector('#interact').onclick=doInteract;
-document.querySelector('#start').onclick=()=>{document.querySelector('#intro').classList.add('hidden');buildHome();say('TELEFONE','O telefone toca uma vez. Depois outra. Quando você atende, só há estática por alguns segundos.',[{label:'Atender',fn:callStory}])};
+document.querySelector('#start').addEventListener('click',async()=>{await startExperience();});
 function setMoveFromStick(dx,dy){move.x=dx;move.y=dy}
 const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');let stickId=null,stickRect;
 stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(stickId);stickRect=stick.getBoundingClientRect();stickMove(e)});
@@ -110,17 +110,17 @@ function stickEnd(e){if(e.pointerId===stickId){stickId=null;move.x=move.y=0;nub.
 stick.addEventListener('pointerup',stickEnd);stick.addEventListener('pointercancel',stickEnd);
 const lookpad=document.querySelector('#lookpad');let lookId=null,lastX=0,lastY=0;
 lookpad.addEventListener('pointerdown',e=>{lookId=e.pointerId;lookpad.setPointerCapture(lookId);lastX=e.clientX;lastY=e.clientY});
-lookpad.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;let dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw.rotation.y-=dx*.006;pitch.rotation.x=Math.max(-1.35,Math.min(1.35,pitch.rotation.x-dy*.005)});
+lookpad.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;let dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw.rotation.y-=dx*.006;pitch.rotation.x=Math.max(-1.35,Math.min(1.35,pitch.rotation.x-dy*.005))});
 lookpad.addEventListener('pointerup',()=>lookId=null);lookpad.addEventListener('pointercancel',()=>lookId=null);
 window.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='KeyX')doInteract()});window.addEventListener('keyup',e=>keys[e.code]=false);
 renderer.domElement.addEventListener('click',()=>{if(innerWidth>750&&!vr&&!dialogOpen&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.()});
 window.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){yaw.rotation.y-=e.movementX*.0025;pitch.rotation.x=Math.max(-1.35,Math.min(1.35,pitch.rotation.x-e.movementY*.002))}});
 window.addEventListener('gamepadconnected',e=>{gamepad=e.gamepad.index;toast('CONTROLE CONECTADO · ANALÓGICOS PARA MOVER E OLHAR')});
 function toast(t){let el=document.querySelector('#toast');el.textContent=t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2600)}
-async function enableGyro(){try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted')throw Error('Permissão negada')}window.addEventListener('deviceorientation',onOrientation,true);gyroEnabled=true;toast('GIROSCÓPIO ATIVADO · MOVA O CELULAR');}catch(e){toast('NÃO FOI POSSÍVEL ATIVAR O GIROSCÓPIO')}}
+async function enableGyro(){try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted')throw Error('Permissão negada')}window.removeEventListener('deviceorientation',onOrientation,true);window.addEventListener('deviceorientation',onOrientation,true);gyroEnabled=true;toast('GIROSCÓPIO ATIVADO · MOVA O CELULAR');return true}catch(e){toast('GIROSCÓPIO BLOQUEADO · VERIFIQUE A PERMISSÃO DO NAVEGADOR');return false}}\nasync function startExperience(){const ok=await enableGyro();document.querySelector('#intro').classList.add('hidden');buildHome();vr=true;document.body.classList.add('vr');document.querySelector('#vr').textContent='Sair do VR';renderer.setScissorTest(true);try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}catch(e){}say('TELEFONE','O telefone toca uma vez. Depois outra. Quando você atende, só há estática por alguns segundos.',[{label:'Atender',fn:callStory}]);toast(ok?'VR ATIVO · DUAS LENTES · GIROSCÓPIO LIGADO':'VR ATIVO · DUAS LENTES · ATIVE A ORIENTAÇÃO NAS PERMISSÕES')}
 let alpha0=null,beta0=null,gamma0=null;
 function onOrientation(e){if(e.alpha==null)return;if(alpha0===null){alpha0=e.alpha;beta0=e.beta;gamma0=e.gamma;return}const a=((e.alpha-alpha0+540)%360-180)*Math.PI/180;const b=(e.beta-beta0)*Math.PI/180;const g=(e.gamma-gamma0)*Math.PI/180;yaw.rotation.y=-a;pitch.rotation.x=Math.max(-1.35,Math.min(1.35,-b*.65+g*.12))}
-document.querySelector('#vr').onclick=async()=>{if(!vr){await enableGyro();vr=true;document.body.classList.add('vr');document.querySelector('#vr').textContent='Sair do VR';renderer.setScissorTest(true);toast('VR ATIVO · COLOQUE O CELULAR NO VISOR')}else{vr=false;document.body.classList.remove('vr');document.querySelector('#vr').textContent='Ativar VR';renderer.setScissorTest(false);toast('MODO VR DESATIVADO')}};
+document.querySelector('#vr').onclick=async()=>{if(!vr){await enableGyro();vr=true;document.body.classList.add('vr');document.querySelector('#vr').textContent='Sair do VR';renderer.setScissorTest(true);toast('VR ATIVO · DUAS LENTES PANORÂMICAS')}else{vr=false;document.body.classList.remove('vr');document.querySelector('#vr').textContent='Ativar VR';renderer.setScissorTest(false);toast('MODO VR DESATIVADO')}};
 function update(dt){let x=move.x,y=move.y;if(keys.KeyA||keys.ArrowLeft)x-=1;if(keys.KeyD||keys.ArrowRight)x+=1;if(keys.KeyW||keys.ArrowUp)y+=1;if(keys.KeyS||keys.ArrowDown)y-=1;if(gamepad!==null){const gp=navigator.getGamepads()[gamepad];if(gp){x+=Math.abs(gp.axes[0]||0)>.15?gp.axes[0]:0;y-=Math.abs(gp.axes[1]||0)>.15?gp.axes[1]:0;if(Math.abs(gp.axes[2]||0)>.15)yaw.rotation.y-=gp.axes[2]*dt*2;if(Math.abs(gp.axes[3]||0)>.15)pitch.rotation.x=Math.max(-1.35,Math.min(1.35,pitch.rotation.x-gp.axes[3]*dt*1.5));if(gp.buttons[0]?.pressed&&performance.now()-lastInteract>450){lastInteract=performance.now();doInteract()}}}
 const len=Math.hypot(x,y);if(len>.05&&!dialogOpen){x/=Math.max(1,len);y/=Math.max(1,len);const forward=new THREE.Vector3(-Math.sin(yaw.rotation.y),0,-Math.cos(yaw.rotation.y));const right=new THREE.Vector3(Math.cos(yaw.rotation.y),0,-Math.sin(yaw.rotation.y));const delta=forward.multiplyScalar(y).add(right.multiplyScalar(x)).multiplyScalar(walkSpeed*dt);const next=yaw.position.clone().add(delta);next.x=THREE.MathUtils.clamp(next.x,-5.35,5.35);next.z=THREE.MathUtils.clamp(next.z,-5.35,5.35);yaw.position.copy(next)}
 }
